@@ -86,12 +86,17 @@ export default function KepsekSiswaPage() {
   const alphabetList = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 !text-slate-900 [&_*]:!text-slate-900">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pemantauan Data Siswa</h1>
-        <p className="text-sm text-slate-500">Daftar tersinkron langsung dari data induk Admin.</p>
+        <h1 className="text-2xl font-bold tracking-tight !text-slate-900">Pemantauan Data Siswa</h1>
+        <p className="text-sm !text-slate-600">Daftar tersinkron langsung dari data induk Admin.</p>
       </div>
-      {pesanError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{pesanError}</p>}
+
+      {pesanError && (
+        <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm !text-rose-800">
+          {pesanError}
+        </p>
+      )}
 
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center">
         <input
@@ -99,17 +104,41 @@ export default function KepsekSiswaPage() {
           placeholder="Cari nama atau NIS siswa..."
           value={searchKeyword}
           onChange={(event) => setSearchKeyword(event.target.value)}
-          className="w-full rounded-xl border border-slate-200 px-4 py-2 text-sm md:w-72"
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm !text-slate-900 placeholder:!text-slate-400 md:w-72"
         />
+
         <div className="flex flex-wrap gap-3">
-          <select aria-label="Filter kelas" value={selectedKelas} onChange={(event) => setSelectedKelas(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
-            <option value="ALL">Semua Kelas</option>
-            {kelasTersedia.map((kelas) => <option key={kelas} value={kelas}>{kelas}</option>)}
+          <select
+            aria-label="Filter kelas"
+            value={selectedKelas}
+            onChange={(event) => setSelectedKelas(event.target.value)}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm !text-slate-900"
+          >
+            <option className="bg-white !text-slate-900" value="ALL">Semua Kelas</option>
+            {kelasTersedia.map((kelas) => (
+              <option className="bg-white !text-slate-900" key={kelas} value={kelas}>{kelas}</option>
+            ))}
           </select>
-          <select aria-label="Filter awalan nama" value={selectedLetter} onChange={(event) => setSelectedLetter(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
-            {alphabetList.map((char) => <option key={char} value={char}>{char === "ALL" ? "Semua Abjad" : `Awalan ${char}`}</option>)}
+
+          <select
+            aria-label="Filter awalan nama"
+            value={selectedLetter}
+            onChange={(event) => setSelectedLetter(event.target.value)}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm !text-slate-900"
+          >
+            {alphabetList.map((char) => (
+              <option className="bg-white !text-slate-900" key={char} value={char}>
+                {char === "ALL" ? "Semua Abjad" : `Awalan ${char}`}
+              </option>
+            ))}
           </select>
-          <button type="button" onClick={() => void muatSiswa()} disabled={memuat} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-emerald-700 disabled:opacity-50">
+
+          <button
+            type="button"
+            onClick={() => void muatSiswa()}
+            disabled={memuat}
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold !text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+          >
             {memuat ? "Memuat..." : "Perbarui"}
           </button>
         </div>
@@ -117,28 +146,41 @@ export default function KepsekSiswaPage() {
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+          <table className="w-full text-left text-sm !text-slate-900">
+            <thead className="border-b border-slate-200 bg-slate-50">
               <tr>
-                <th className="px-6 py-3 font-semibold">NIS</th>
-                <th className="px-6 py-3 font-semibold">Nama Lengkap</th>
-                <th className="px-6 py-3 font-semibold">Kelas</th>
-                <th className="px-6 py-3 font-semibold">Gender</th>
-                <th className="px-6 py-3 font-semibold">Status</th>
+                <th className="px-6 py-3 font-semibold !text-slate-700">NIS</th>
+                <th className="px-6 py-3 font-semibold !text-slate-700">Nama Lengkap</th>
+                <th className="px-6 py-3 font-semibold !text-slate-700">Kelas</th>
+                <th className="px-6 py-3 font-semibold !text-slate-700">Gender</th>
+                <th className="px-6 py-3 font-semibold !text-slate-700">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-slate-700">
+
+            <tbody className="divide-y divide-slate-200">
               {memuat ? (
-                <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400">Memuat data siswa dari database...</td></tr>
-              ) : filteredSiswa.length ? filteredSiswa.map((student) => (
-                <tr key={student.id}>
-                  <td className="px-6 py-4 font-medium">{student.nis}</td>
-                  <td className="px-6 py-4 font-semibold text-slate-900">{student.nama}</td>
-                  <td className="px-6 py-4">{student.kelas}</td>
-                  <td className="px-6 py-4">{student.jenisKelamin}</td>
-                  <td className="px-6 py-4">{student.status}</td>
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center !text-slate-500">
+                    Memuat data siswa dari database...
+                  </td>
                 </tr>
-              )) : <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400">Tidak ada data siswa untuk ditampilkan.</td></tr>}
+              ) : filteredSiswa.length ? (
+                filteredSiswa.map((student) => (
+                  <tr key={student.id} className="bg-white">
+                    <td className="px-6 py-4 font-medium !text-slate-800">{student.nis}</td>
+                    <td className="px-6 py-4 font-semibold !text-slate-900">{student.nama}</td>
+                    <td className="px-6 py-4 !text-slate-800">{student.kelas}</td>
+                    <td className="px-6 py-4 !text-slate-800">{student.jenisKelamin}</td>
+                    <td className="px-6 py-4 !text-slate-800">{student.status}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center !text-slate-500">
+                    Tidak ada data siswa untuk ditampilkan.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

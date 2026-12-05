@@ -129,7 +129,33 @@ export default function KepsekAkademikPage() {
   }, [siswa, nilai]);
 
   return (
-    <div className="space-y-6">
+    <div className="kepsek-akademik-page space-y-6 bg-slate-50 p-1">
+      <style jsx global>{`
+        .kepsek-akademik-page,
+        .kepsek-akademik-page * {
+          color: #0f172a !important;
+        }
+
+        .kepsek-akademik-page {
+          background-color: #f8fafc;
+        }
+
+        .kepsek-akademik-page input,
+        .kepsek-akademik-page select,
+        .kepsek-akademik-page option {
+          color: #0f172a !important;
+          background-color: #ffffff !important;
+        }
+
+        .kepsek-akademik-page input::placeholder {
+          color: #64748b !important;
+          opacity: 1;
+        }
+
+        .kepsek-akademik-page [role="alert"] {
+          color: #92400e !important;
+        }
+      `}</style>
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pemantauan Akademik & E-Raport</h1>

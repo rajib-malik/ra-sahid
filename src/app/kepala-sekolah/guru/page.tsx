@@ -11,6 +11,10 @@ type Teacher = {
   status: string;
 };
 
+const textDark = { color: "#0f172a" } as const;
+const textMuted = { color: "#475569" } as const;
+const textPlaceholder = { color: "#64748b" } as const;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -71,59 +75,135 @@ export default function KepsekGuruPage() {
     return () => window.clearInterval(interval);
   }, [muatGuru]);
 
-  const jabatanTersedia = [...new Set(daftarGuru.map((teacher) => teacher.jabatan))].sort((a, b) => a.localeCompare(b, "id"));
+  const jabatanTersedia = [...new Set(daftarGuru.map((teacher) => teacher.jabatan))]
+    .sort((a, b) => a.localeCompare(b, "id"));
+
   const filteredGuru = useMemo(() => daftarGuru.filter((teacher) => {
     const keyword = searchKeyword.toLowerCase();
-    const cocokKeyword = teacher.nama.toLowerCase().includes(keyword) || teacher.nip.toLowerCase().includes(keyword);
+    const cocokKeyword =
+      teacher.nama.toLowerCase().includes(keyword) ||
+      teacher.nip.toLowerCase().includes(keyword);
     const cocokJabatan = selectedJabatan === "ALL" || teacher.jabatan === selectedJabatan;
-    const cocokHuruf = selectedLetter === "ALL" || teacher.nama.toUpperCase().startsWith(selectedLetter);
+    const cocokHuruf =
+      selectedLetter === "ALL" ||
+      teacher.nama.toUpperCase().startsWith(selectedLetter);
     return cocokKeyword && cocokJabatan && cocokHuruf;
   }), [daftarGuru, searchKeyword, selectedJabatan, selectedLetter]);
+
   const alphabetList = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
 
   return (
-    <div className="space-y-6">
+    <main className="space-y-6 bg-slate-50 p-1" style={textDark}>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pemantauan Data Guru & Staf</h1>
-        <p className="text-sm text-slate-500">Data tenaga pendidik yang terdaftar di database RA Sahid.</p>
+        <h1 className="text-2xl font-bold tracking-tight" style={textDark}>
+          Pemantauan Data Guru &amp; Staf
+        </h1>
+        <p className="text-sm" style={textMuted}>
+          Data tenaga pendidik yang terdaftar di database RA Sahid.
+        </p>
       </div>
-      {pesanError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{pesanError}</p>}
 
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center">
-        <input type="search" placeholder="Cari nama atau NIP guru..." value={searchKeyword} onChange={(event) => setSearchKeyword(event.target.value)} className="w-full rounded-xl border border-slate-200 px-4 py-2 text-sm md:w-72" />
+      {pesanError && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm"
+          style={{ color: "#9f1239" }}
+        >
+          {pesanError}
+        </p>
+      )}
+
+      <section className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center">
+        <input
+          type="search"
+          placeholder="Cari nama atau NIP guru..."
+          value={searchKeyword}
+          onChange={(event) => setSearchKeyword(event.target.value)}
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm md:w-72"
+          style={textDark}
+        />
+
         <div className="flex flex-wrap gap-3">
-          <select aria-label="Filter jabatan" value={selectedJabatan} onChange={(event) => setSelectedJabatan(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
-            <option value="ALL">Semua Jabatan</option>
-            {jabatanTersedia.map((jabatan) => <option key={jabatan} value={jabatan}>{jabatan}</option>)}
+          <select
+            aria-label="Filter jabatan"
+            value={selectedJabatan}
+            onChange={(event) => setSelectedJabatan(event.target.value)}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            style={textDark}
+          >
+            <option value="ALL" style={textDark}>Semua Jabatan</option>
+            {jabatanTersedia.map((jabatan) => (
+              <option key={jabatan} value={jabatan} style={textDark}>
+                {jabatan}
+              </option>
+            ))}
           </select>
-          <select aria-label="Filter awalan nama" value={selectedLetter} onChange={(event) => setSelectedLetter(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
-            {alphabetList.map((char) => <option key={char} value={char}>{char === "ALL" ? "Semua Abjad" : `Awalan ${char}`}</option>)}
-          </select>
-          <button type="button" onClick={() => void muatGuru()} disabled={memuat} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-emerald-700 disabled:opacity-50">{memuat ? "Memuat..." : "Perbarui"}</button>
-        </div>
-      </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <select
+            aria-label="Filter awalan nama"
+            value={selectedLetter}
+            onChange={(event) => setSelectedLetter(event.target.value)}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            style={textDark}
+          >
+            {alphabetList.map((char) => (
+              <option key={char} value={char} style={textDark}>
+                {char === "ALL" ? "Semua Abjad" : `Awalan ${char}`}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => void muatGuru()}
+            disabled={memuat}
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold hover:bg-emerald-100 disabled:opacity-50"
+            style={{ color: "#065f46" }}
+          >
+            {memuat ? "Memuat..." : "Perbarui"}
+          </button>
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-              <tr><th className="px-6 py-3 font-semibold">NIP / ID</th><th className="px-6 py-3 font-semibold">Nama</th><th className="px-6 py-3 font-semibold">Jabatan</th><th className="px-6 py-3 font-semibold">Status</th></tr>
+          <table className="w-full text-left text-sm" style={textDark}>
+            <thead className="border-b border-slate-200 bg-slate-50">
+              <tr>
+                <th className="px-6 py-3 font-semibold" style={textMuted}>NIP / ID</th>
+                <th className="px-6 py-3 font-semibold" style={textMuted}>Nama</th>
+                <th className="px-6 py-3 font-semibold" style={textMuted}>Jabatan</th>
+                <th className="px-6 py-3 font-semibold" style={textMuted}>Status</th>
+              </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-slate-700">
+
+            <tbody className="divide-y divide-slate-200">
               {memuat ? (
-                <tr><td colSpan={4} className="px-6 py-8 text-center text-slate-400">Memuat data guru dari database...</td></tr>
-              ) : filteredGuru.length ? filteredGuru.map((teacher) => (
-                <tr key={teacher.id} className="hover:bg-slate-50">
-                  <td className="px-6 py-4 font-medium">{teacher.nip}</td>
-                  <td className="px-6 py-4 font-semibold text-slate-900">{teacher.nama}</td>
-                  <td className="px-6 py-4">{teacher.jabatan}</td>
-                  <td className="px-6 py-4">{teacher.status}</td>
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center" style={textMuted}>
+                    Memuat data guru dari database...
+                  </td>
                 </tr>
-              )) : <tr><td colSpan={4} className="px-6 py-8 text-center text-slate-400">Tidak ada data guru untuk ditampilkan.</td></tr>}
+              ) : filteredGuru.length ? (
+                filteredGuru.map((teacher) => (
+                  <tr key={teacher.id} className="bg-white hover:bg-slate-50">
+                    <td className="px-6 py-4 font-medium" style={textDark}>{teacher.nip}</td>
+                    <td className="px-6 py-4 font-semibold" style={textDark}>{teacher.nama}</td>
+                    <td className="px-6 py-4" style={textDark}>{teacher.jabatan}</td>
+                    <td className="px-6 py-4" style={textDark}>{teacher.status}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center" style={textMuted}>
+                    Tidak ada data guru untuk ditampilkan.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

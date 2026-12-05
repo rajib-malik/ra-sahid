@@ -91,7 +91,8 @@ export default function KepsekKeuanganPage() {
 
   const filteredKeuangan = useMemo(() => daftarKeuangan.filter((record) => {
     const keyword = searchKeyword.toLowerCase();
-    const cocokKeyword = record.nama.toLowerCase().includes(keyword) ||
+    const cocokKeyword =
+      record.nama.toLowerCase().includes(keyword) ||
       record.jenis.toLowerCase().includes(keyword) ||
       record.kelas.toLowerCase().includes(keyword) ||
       record.nis.toLowerCase().includes(keyword);
@@ -99,66 +100,150 @@ export default function KepsekKeuanganPage() {
     const cocokHuruf = selectedLetter === "ALL" || record.nama.toUpperCase().startsWith(selectedLetter);
     return cocokKeyword && cocokStatus && cocokHuruf;
   }), [daftarKeuangan, searchKeyword, selectedStatus, selectedLetter]);
+
   const alphabetList = ["ALL", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
 
   return (
-    <div className="space-y-6">
+    <main className="kepsek-keuangan-page space-y-6 bg-slate-50 p-1">
+      <style jsx global>{`
+        .kepsek-keuangan-page,
+        .kepsek-keuangan-page * {
+          color: #0f172a !important;
+        }
+        .kepsek-keuangan-page .finance-green {
+          color: #047857 !important;
+        }
+        .kepsek-keuangan-page .finance-amber {
+          color: #b45309 !important;
+        }
+        .kepsek-keuangan-page .finance-muted {
+          color: #475569 !important;
+        }
+        .kepsek-keuangan-page .finance-error {
+          color: #9f1239 !important;
+        }
+        .kepsek-keuangan-page input,
+        .kepsek-keuangan-page select,
+        .kepsek-keuangan-page option {
+          color: #0f172a !important;
+          background-color: #ffffff !important;
+        }
+        .kepsek-keuangan-page input::placeholder {
+          color: #64748b !important;
+          opacity: 1;
+        }
+      `}</style>
+
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pemantauan Keuangan Madrasah</h1>
-        <p className="text-sm text-slate-500">Transaksi pembayaran tersinkron langsung dari database Admin.</p>
+        <h1 className="text-2xl font-bold tracking-tight">Pemantauan Keuangan Madrasah</h1>
+        <p className="text-sm finance-muted">Transaksi pembayaran tersinkron langsung dari database Admin.</p>
       </div>
-      {pesanError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{pesanError}</p>}
+
+      {pesanError && (
+        <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm finance-error">
+          {pesanError}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500">Total Kas Terkumpul</p>
-          <p className="mt-2 text-2xl font-bold text-emerald-700">{memuat ? "Memuat..." : `Rp ${totalKas.toLocaleString("id-ID")}`}</p>
+          <p className="text-xs font-semibold finance-muted">Total Kas Terkumpul</p>
+          <p className="mt-2 text-2xl font-bold finance-green">
+            {memuat ? "Memuat..." : `Rp ${totalKas.toLocaleString("id-ID")}`}
+          </p>
         </article>
         <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500">Transaksi Lunas</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{memuat ? "…" : lunas}</p>
+          <p className="text-xs font-semibold finance-muted">Transaksi Lunas</p>
+          <p className="mt-2 text-2xl font-bold">{memuat ? "…" : lunas}</p>
         </article>
         <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold text-slate-500">Belum Lunas</p>
-          <p className="mt-2 text-2xl font-bold text-amber-700">{memuat ? "…" : belumLunas}</p>
+          <p className="text-xs font-semibold finance-muted">Belum Lunas</p>
+          <p className="mt-2 text-2xl font-bold finance-amber">{memuat ? "…" : belumLunas}</p>
         </article>
       </div>
 
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center">
-        <input type="search" placeholder="Cari siswa, jenis, atau kelas..." value={searchKeyword} onChange={(event) => setSearchKeyword(event.target.value)} className="w-full rounded-xl border border-slate-200 px-4 py-2 text-sm md:w-72" />
+      <section className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center">
+        <input
+          type="search"
+          placeholder="Cari siswa, jenis, atau kelas..."
+          value={searchKeyword}
+          onChange={(event) => setSearchKeyword(event.target.value)}
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm md:w-72"
+        />
         <div className="flex flex-wrap gap-3">
-          <select aria-label="Filter status pembayaran" value={selectedStatus} onChange={(event) => setSelectedStatus(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
-            <option value="ALL">Semua Status</option><option value="Lunas">Lunas</option><option value="Belum Lunas">Belum Lunas</option>
+          <select
+            aria-label="Filter status pembayaran"
+            value={selectedStatus}
+            onChange={(event) => setSelectedStatus(event.target.value)}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            <option value="ALL">Semua Status</option>
+            <option value="Lunas">Lunas</option>
+            <option value="Belum Lunas">Belum Lunas</option>
           </select>
-          <select aria-label="Filter awalan nama" value={selectedLetter} onChange={(event) => setSelectedLetter(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
-            {alphabetList.map((char) => <option key={char} value={char}>{char === "ALL" ? "Semua Abjad" : `Awalan ${char}`}</option>)}
+          <select
+            aria-label="Filter awalan nama"
+            value={selectedLetter}
+            onChange={(event) => setSelectedLetter(event.target.value)}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            {alphabetList.map((char) => (
+              <option key={char} value={char}>
+                {char === "ALL" ? "Semua Abjad" : `Awalan ${char}`}
+              </option>
+            ))}
           </select>
-          <button type="button" onClick={() => void muatKeuangan()} disabled={memuat} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-emerald-700 disabled:opacity-50">{memuat ? "Memuat..." : "Perbarui"}</button>
+          <button
+            type="button"
+            onClick={() => void muatKeuangan()}
+            disabled={memuat}
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold finance-green hover:bg-emerald-100 disabled:opacity-50"
+          >
+            {memuat ? "Memuat..." : "Perbarui"}
+          </button>
         </div>
-      </div>
+      </section>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-              <tr><th className="px-6 py-3 font-semibold">Nama Siswa</th><th className="px-6 py-3 font-semibold">Jenis Pembayaran</th><th className="px-6 py-3 font-semibold">Jumlah</th><th className="px-6 py-3 font-semibold">Status</th><th className="px-6 py-3 font-semibold">Tanggal</th></tr>
+            <thead className="border-b border-slate-200 bg-slate-50">
+              <tr>
+                <th className="px-6 py-3 font-semibold finance-muted">Nama Siswa</th>
+                <th className="px-6 py-3 font-semibold finance-muted">Jenis Pembayaran</th>
+                <th className="px-6 py-3 font-semibold finance-muted">Jumlah</th>
+                <th className="px-6 py-3 font-semibold finance-muted">Status</th>
+                <th className="px-6 py-3 font-semibold finance-muted">Tanggal</th>
+              </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-slate-700">
+            <tbody className="divide-y divide-slate-200">
               {memuat ? (
-                <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400">Memuat transaksi keuangan dari database...</td></tr>
-              ) : filteredKeuangan.length ? filteredKeuangan.map((record) => (
-                <tr key={record.id} className="hover:bg-slate-50">
-                  <td className="px-6 py-4 font-semibold text-slate-900">{record.nama} ({record.kelas})</td>
-                  <td className="px-6 py-4">{record.jenis}</td>
-                  <td className="px-6 py-4 font-semibold">Rp {record.jumlah.toLocaleString("id-ID")}</td>
-                  <td className="px-6 py-4">{record.status}</td>
-                  <td className="px-6 py-4">{record.tanggal || "-"}</td>
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center finance-muted">
+                    Memuat transaksi keuangan dari database...
+                  </td>
                 </tr>
-              )) : <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400">Tidak ada transaksi untuk ditampilkan.</td></tr>}
+              ) : filteredKeuangan.length ? (
+                filteredKeuangan.map((record) => (
+                  <tr key={record.id} className="bg-white hover:bg-slate-50">
+                    <td className="px-6 py-4 font-semibold">{record.nama} ({record.kelas})</td>
+                    <td className="px-6 py-4">{record.jenis}</td>
+                    <td className="px-6 py-4 font-semibold">Rp {record.jumlah.toLocaleString("id-ID")}</td>
+                    <td className="px-6 py-4">{record.status}</td>
+                    <td className="px-6 py-4">{record.tanggal || "-"}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center finance-muted">
+                    Tidak ada transaksi untuk ditampilkan.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
